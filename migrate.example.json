@@ -1,0 +1,28 @@
+{
+  "kv": [
+    {
+      "from": {
+        "namespace": "",
+        "mount": "",
+        "path_prefix": ""
+      },
+      "to": {
+        "namespace": "",
+        "mount": "",
+        "path_prefix": ""
+      }
+    }
+  ],
+  "settings": {
+    "source": {
+      "address": "https://vault.example.com:8200",
+      "token": "",
+    },
+    "target": {
+      "address": "http://127.0.0.1:8200",
+      "token": "",
+    },
+    "timeout": 10,
+    "mapping_file": "out/mapping.json"
+  }
+}

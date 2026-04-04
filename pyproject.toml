@@ -1,0 +1,16 @@
+[project]
+name = "vault_migrate"
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">= 3.10"
+
+dependencies = [
+	"httpx[http2]",
+	"pretty-pie-log"
+]
+
+[project.scripts]
+vault-migrate = "vault_migrate.__main__:main"
+
+[tool.uv]
+package = true
