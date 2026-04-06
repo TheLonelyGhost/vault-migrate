@@ -39,13 +39,17 @@ class Vault(httpx.Client):
 
     def list(self, *args, **kwargs) -> httpx.Response:
         """
-        An HTTP method specifically crafted for HashiCorp Vault
+        A logical list operation fronted by a custom HTTP method, LIST.
 
-        The alternative is to use a GET request with `?list=true` query param,
-        but that gets more complex with this library when we can define our own
-        HTTP methods much more easily.
+        For maximum compatibility, since some reverse proxies only support
+        well-known HTTP verbs, we use the GET request with `?list=true`
+        workaround as a way of making the equivalent LIST request.
         """
-        return self.request("LIST", *args, **kwargs)
+        if "params" in kwargs:
+            kwargs["params"]["list"] = "true"
+        else:
+            kwargs["params"] = {"list": "true"}
+        return self.get(*args, **kwargs)
 
     def sys_mount_read(self, *, mount_path: str = "", namespace: str = "") -> _JsonObj:
         """
@@ -109,14 +113,9 @@ class Vault(httpx.Client):
 
         mount = "/".join([namespace, mount_path]).strip("/")
         if kv_type == "2":
-            resp = self.get(
-                f"{mount}/metadata/{kv_prefix}".replace("//", "/"),
-                params={"list": "true"},
-            )
+            resp = self.list(f"{mount}/metadata/{kv_prefix}".replace("//", "/"))
         else:
-            resp = self.get(
-                f"{mount}/{kv_prefix}".replace("//", "/"), params={"list": "true"}
-            )
+            resp = self.list(f"{mount}/{kv_prefix}".replace("//", "/"))
 
         try:
             out = resp.raise_for_status().json()
@@ -150,9 +149,7 @@ class Vault(httpx.Client):
             yield "/".join([path_prefix.strip("/"), item])
 
         for path in recurse_deeper:
-            # NOTE: LIST operations on KV prefixes end with `/` or it will not
-            # go deeper.
-            child_path = f"{path_prefix}/{path}/".replace("//", "/").lstrip("/")
+            child_path = f"{path_prefix}/{path}".replace("//", "/").strip("/")
 
             yield from self.kv_walk(
                 mount_path, path_prefix=child_path, namespace=namespace, kv_type=kv_type
