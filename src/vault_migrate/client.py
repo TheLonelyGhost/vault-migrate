@@ -32,7 +32,7 @@ class Vault(httpx.Client):
                 # TODO: Include add'l headers for fine-tuning comms with Vault
                 "X-Vault-Token": config.token,
                 "X-Vault-Request": "true",
-                "Accept": "application/json",
+                # "Accept": "application/json",
             },
             verify=verify,
         )
@@ -109,9 +109,14 @@ class Vault(httpx.Client):
 
         mount = "/".join([namespace, mount_path]).strip("/")
         if kv_type == "2":
-            resp = self.list(f"{mount}/metadata/{kv_prefix}".replace("//", "/"))
+            resp = self.get(
+                f"{mount}/metadata/{kv_prefix}".replace("//", "/"),
+                params={"list": "true"},
+            )
         else:
-            resp = self.list(f"{mount}/{kv_prefix}".replace("//", "/"))
+            resp = self.get(
+                f"{mount}/{kv_prefix}".replace("//", "/"), params={"list": "true"}
+            )
 
         try:
             out = resp.raise_for_status().json()
@@ -129,6 +134,11 @@ class Vault(httpx.Client):
                     namespace,
                 )
                 return
+            if resp.status_code == 400:
+                try:
+                    log.error("Unable to recurse deeper", details=resp.json())
+                except Exception:
+                    log.error("Unable to recurse deeper", details=resp.text)
             raise
 
         recurse_deeper = set([])

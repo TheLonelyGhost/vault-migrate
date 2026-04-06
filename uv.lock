@@ -161,7 +161,7 @@ wheels = [
 
 [[package]]
 name = "vault-migrate"
-version = "0.1.1"
+version = "0.1.7"
 source = { editable = "." }
 dependencies = [
     { name = "httpx", extra = ["http2"] },
