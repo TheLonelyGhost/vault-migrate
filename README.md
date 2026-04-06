@@ -17,7 +17,7 @@ A Python tool for migrating secrets between HashiCorp Vault instances, supportin
 [pipx](https://pipx.pypa.io/) installs the tool in an isolated environment while making it globally available:
 
 ```bash
-pipx install vault-migrate
+pipx install vault_migrate
 ```
 
 ### Using uv
@@ -26,10 +26,7 @@ pipx install vault-migrate
 
 ```bash
 # Install globally
-uv tool install vault-migrate
-
-# Or run directly without installing
-uvx vault-migrate migrate.json
+uv tool install vault_migrate
 ```
 
 ### Manual Installation
