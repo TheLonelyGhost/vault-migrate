@@ -103,7 +103,7 @@ class Vault(httpx.Client):
 
         Supports KVv1, KVv2, or generic secrets engines
         """
-        kv_prefix = f"{path_prefix.strip('/')}/"
+        kv_prefix = path_prefix.strip("/")
         if kv_prefix == "/":
             kv_prefix = ""
 
