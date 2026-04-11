@@ -1,6 +1,6 @@
 [project]
 name = "vault_migrate"
-version = "0.1.8"
+version = "0.1.9"
 readme = "README.md"
 requires-python = ">= 3.10"
 

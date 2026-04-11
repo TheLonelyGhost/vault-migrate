@@ -121,6 +121,26 @@ class Vault(httpx.Client):
             out = resp.raise_for_status().json()
         except HTTPStatusError:
             if resp.status_code == 404:
+                if kv_prefix:
+                    # Check if this "prefix" is actually the full path to a
+                    # secret
+
+                    parent = str(pathlib.Path(kv_prefix).parent)
+
+                    if kv_type == "2":
+                        r = self.list(f"{mount}/metadata/{parent}".replace("//", "/"))
+                        if r.status_code == 404:
+                            return
+                        content = r.json().get("data", {}).get("keys", [])
+                        if str(pathlib.Path(kv_prefix).name) in content:
+                            yield kv_prefix
+                    elif kv_type == "1":
+                        r = self.list(f"{mount}/{parent}".replace("//", "/"))
+                        if r.status_code == 404:
+                            return
+                        content = r.json().get("data", {}).get("keys", [])
+                        if str(pathlib.Path(kv_prefix).name) in content:
+                            yield kv_prefix
                 return
             if resp.status_code == 403:
                 # We must not have permission to see this, log it as an error
