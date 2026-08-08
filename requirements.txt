@@ -10,7 +10,7 @@ colorama==0.4.6
     # via pretty-pie-log
 h11==0.16.0
     # via httpcore
-h2==4.3.0
+h2==4.4.1
     # via httpx
 hpack==4.1.0
     # via h2
